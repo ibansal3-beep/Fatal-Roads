@@ -1,24 +1,3 @@
-
-/**
- * Fatal Roads — Categorical Bar Chart
- * CSE 478 | NHTSA FARS 2024
- *
- * Displays fatal crashes grouped by:
- * - Weather
- * - Lighting
- * - Rural / Urban classification
- *
- * Features:
- * - Animated horizontal bars
- * - Category switching
- * - Interactive tooltips
- * - Category selection
- * - External selection synchronization
- * - Responsive SVG
- * - Keyboard accessibility
- * - Reset controls
- */
-
 export function renderConditionBar(datasets, options = {}) {
   const container = d3.select("#condition-bar");
   const selector = d3.select("#condition-type");
@@ -37,9 +16,6 @@ export function renderConditionBar(datasets, options = {}) {
 
   container.selectAll("*").remove();
 
-  // ----------------------------------------
-  // 1. Configuration
-  // ----------------------------------------
 
   const width = 760;
 
@@ -80,7 +56,7 @@ export function renderConditionBar(datasets, options = {}) {
       color: "#fb923c"
     },
 
-    rural_urban: {
+    ruralUrban: {
       title: "Rural / Urban Classification",
       data: datasets.ruralUrban,
       labelFields: [
@@ -93,9 +69,6 @@ export function renderConditionBar(datasets, options = {}) {
     }
   };
 
-  // ----------------------------------------
-  // 2. Validate input datasets
-  // ----------------------------------------
 
   if (!datasets || typeof datasets !== "object") {
     throw new Error(
@@ -103,9 +76,6 @@ export function renderConditionBar(datasets, options = {}) {
     );
   }
 
-  // ----------------------------------------
-  // 3. Data normalization
-  // ----------------------------------------
 
   function firstValue(row, fields) {
     for (const field of fields) {
@@ -181,7 +151,6 @@ export function renderConditionBar(datasets, options = {}) {
         )
       );
 
-    // Aggregate duplicate category labels.
     const grouped = d3.rollups(
       records,
       values => ({
@@ -204,10 +173,6 @@ export function renderConditionBar(datasets, options = {}) {
       d3.descending(a.crashes, b.crashes)
     );
   }
-
-  // ----------------------------------------
-  // 4. Create SVG
-  // ----------------------------------------
 
   const svg = container.append("svg")
     .attr("viewBox", `0 0 ${width} 420`)
@@ -241,10 +206,6 @@ export function renderConditionBar(datasets, options = {}) {
 
   const barsGroup = g.append("g")
     .attr("class", "condition-bars");
-
-  // ----------------------------------------
-  // 5. Tooltip and selection feedback
-  // ----------------------------------------
 
   const tooltip = container.append("div")
     .attr("class", "condition-tooltip")
@@ -349,10 +310,6 @@ export function renderConditionBar(datasets, options = {}) {
     notifySelection();
   }
 
-  // ----------------------------------------
-  // 6. Render or update chart
-  // ----------------------------------------
-
   function updateType(type, animate = true) {
     activeType = categories[type]
       ? type
@@ -365,7 +322,6 @@ export function renderConditionBar(datasets, options = {}) {
     const config = categories[activeType];
     const data = normalizeData(activeType);
 
-    // Dynamic chart height.
     const rowHeight = 42;
 
     const innerHeight = Math.max(
@@ -410,15 +366,12 @@ export function renderConditionBar(datasets, options = {}) {
 
     const duration = animate ? 600 : 0;
 
-    // Stop previous transitions before
-    // switching to a new category.
     barsGroup.selectAll(".condition-bar")
       .interrupt();
 
     const transition = d3.transition()
       .duration(duration);
 
-    // X-axis
     xAxis.transition(transition)
       .call(
         d3.axisBottom(x)
@@ -426,14 +379,12 @@ export function renderConditionBar(datasets, options = {}) {
           .tickFormat(format)
       );
 
-    // Y-axis
     yAxis.transition(transition)
       .call(
         d3.axisLeft(y)
           .tickSize(0)
       );
 
-    // Vertical gridlines
     grid.transition(transition)
       .call(
         d3.axisBottom(x)
@@ -446,7 +397,6 @@ export function renderConditionBar(datasets, options = {}) {
         `translate(0,0)`
       );
 
-    // Bars
     barsGroup
       .selectAll(".condition-bar")
       .data(data, d => d.category)
@@ -504,10 +454,6 @@ export function renderConditionBar(datasets, options = {}) {
     );
   }
 
-  // ----------------------------------------
-  // 7. External selection synchronization
-  // ----------------------------------------
-
   function setSelectedCondition(category, type = activeType) {
     if (type !== activeType) {
       updateType(type, false);
@@ -542,18 +488,10 @@ export function renderConditionBar(datasets, options = {}) {
     notifySelection();
   }
 
-  // ----------------------------------------
-  // 8. Dropdown interaction
-  // ----------------------------------------
-
   selector.on("change", function() {
     updateType(this.value);
     notifySelection();
   });
-
-  // ----------------------------------------
-  // 9. Clear selection button
-  // ----------------------------------------
 
   container.append("button")
     .attr("class", "condition-clear-button")
@@ -561,18 +499,10 @@ export function renderConditionBar(datasets, options = {}) {
     .text("Clear Condition Selection")
     .on("click", clearSelection);
 
-  // ----------------------------------------
-  // 10. Initialize
-  // ----------------------------------------
-
   updateType(
     selector.property("value") || "weather",
     false
   );
-
-  // ----------------------------------------
-  // 11. Public API
-  // ----------------------------------------
 
   return {
     updateType,
